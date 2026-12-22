@@ -28,13 +28,13 @@ make -f Makefile_MPI xatuGTF_diagW_MPI
 mpirun -np 4 bin/xatuGTF_diagW_MPI
 ```
 
-The configuration uses `nki` for the BSE k-point mesh and `nkipol` for the polarizability mesh. `bandList` selects bands relative to the gap, with 0 for the highest valence band and 1 for the lowest conduction band. You can use `nbands` to specify band counts. For the attenuated Coulomb metric, use the same attenuation parameter `alpha` in the integral and BSE stages.
+The configuration uses `nki` for the BSE k-point mesh and `nkipol` for the polarizability mesh. `bandList` selects bands relative to the gap, with 0 for the highest valence band and 1 for the lowest conduction band. You can use `nbands` to specify band counts. `alpha` is a nonnegative diagonal regularization of the two-center fitting metric before inversion. It is independent of `omega`, the Coulomb attenuation parameter. Use the same `omega` for the two- and three-center attenuated integral files.
 
 ## Workflow and outputs
 
 | Stage | Drivers | Output |
 | --- | --- | --- |
-| Gaussian integrals | [Overlap metric](main/xatuGTF_computeOverlaps_MPI.cpp) or [attenuated Coulomb metric](main/xatuGTF_computeAttenuatedCoulomb_MPI.cpp), plus [Ewald](main/xatuGTF_computeEwald2C_MPI.cpp). Compute [dipole integrals](main/xatuGTF_computeDipoles_MPI.cpp) for optical calculations. | `Results/1-Integrals/` |
+| Gaussian integrals | [Overlap metric](main/xatuGTF_computeOverlaps_MPI.cpp) or [attenuated Coulomb metric](main/xatuGTF_computeAttenuatedCoulomb_MPI.cpp), plus two runs of the [Ewald driver](main/xatuGTF_computeEwald2C_MPI.cpp): use `is_for_Dk=false` for the ordinary `.E2c` files (direct off-diagonal) and `is_for_Dk=true` for the displaced `.E2cDk` files (direct diagonal and exchange). Use the same output tag and choose supercells commensurate with the BSE mesh and small momentum displacements for their respective runs. Compute [dipole integrals](main/xatuGTF_computeDipoles_MPI.cpp) for optical calculations. | `Results/1-Integrals/` |
 | BSE matrix at zero total momentum | [Direct diagonal](main/xatuGTF_diagW_MPI.cpp), [direct off-diagonal](main/xatuGTF_offdiagW_MPI.cpp), and [exchange](main/xatuGTF_X_MPI.cpp) when required. | `.diag`, `.offdiag`, and `.exch` in `Results/2-BSEHamiltonian/` |
 | Exciton energies and eigenvectors | [Diagonalization](main/xatuGTF_diagonalizeBSE.cpp). Set the block-file stems and exchange option, then build and run `xatuGTF_diagonalizeBSE`. | `.energ` and `.eigvec` in `Results/3-Excitons/` |
 | Linear optical spectra | [Excitonic absorption](main/xatuGTF_absorption_MPI.cpp) and [independent-particle absorption](main/xatuGTF_absorption_singleparticle_MPI.cpp). Use the diagonalization output stem as `excName` for the excitonic spectrum. | `.absor` and `.absorSP` in `Results/4-Absorption/` |
